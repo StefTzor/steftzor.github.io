@@ -54,8 +54,10 @@ signOut: true
     <div class="hero-body">
       <div class="min-w-0 flex-1">
         {# Non-breaking space so the line exists before the name does and nothing below it
-           moves when the greeting arrives. #}
-        <h1 id="greeting" class="text-3xl font-bold text-brand-text">&nbsp;</h1>
+           moves when the greeting arrives. Two lines below sm: "Good afternoon, Stefanos" wraps
+           at 390px and nearly every greeting wraps at 360px, so on a phone two is the usual
+           height, not the exception (measured 2026-12-17, +36px when it arrived). #}
+        <h1 id="greeting" class="min-h-[4.5rem] sm:min-h-0 text-3xl font-bold text-brand-text">&nbsp;</h1>
 
         {# One sentence composed from what the app already knows. Each clause that refers to a
            queue is a link to the queue, because a number you cannot act on is decoration.
@@ -73,7 +75,8 @@ signOut: true
           <span class="block text-sm font-semibold text-brand-text">
             <span id="wxChipTemp" class="tabular-nums">—</span><span id="wxChipWhat" class="font-normal text-brand-muted"></span>
           </span>
-          <span class="block text-xs text-brand-muted truncate">
+          {# min-h-4: the place and time arrive with the forecast, and an empty line is 0px tall. #}
+          <span class="block min-h-4 text-xs text-brand-muted truncate">
             <span id="wxChipPlace"></span><span id="wxChipTime" class="tabular-nums"></span>
           </span>
         </span>
