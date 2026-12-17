@@ -55,6 +55,12 @@ module.exports = [
     icon: "fa-solid-shield-alt",
   },
   {
+    label: "Ops",
+    href: "/admin/ops/",
+    navKey: "admin-ops",
+    icon: "fa-solid-server",
+  },
+  {
     label: "Webhooks",
     href: "/admin/webhooks/",
     navKey: "admin-webhooks",

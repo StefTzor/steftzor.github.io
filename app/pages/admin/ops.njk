@@ -1,0 +1,51 @@
+---
+permalink: /admin/ops/
+title: "Ops | Admin"
+bodyScripts:
+  - src: "/scripts/admin-ops.js"
+    type: "module"
+  - src: "/scripts/contact-widget.js"
+    type: "module"
+  - src: "/scripts/palette.js"
+    type: "module"
+---
+<section class="app-page">
+
+  {% include "chrome/admin-sections.njk" %}
+
+  <div class="ops-head">
+    <h1 class="text-3xl font-bold text-brand-text">Ops</h1>
+    <p id="opsAge" class="text-sm text-brand-muted tabular-nums" aria-live="off"></p>
+  </div>
+
+  {# The answer to "does anything need me?" before any detail. #}
+  <div id="summary" class="hc-summary mb-4" role="status" aria-live="polite"><span class="hc-chip">Checking…</span></div>
+
+  <div id="status" role="status" aria-live="polite" class="mb-6 text-sm"></div>
+
+  {# Pick one to light only what serves it. Drawn from the API's list of entities. #}
+  <div id="entities" class="ops-filter mb-8" role="group" aria-label="Show only"></div>
+
+  <div id="groups" class="ops-groups">
+    <p class="sr-only">Loading…</p>
+    <div class="card" aria-hidden="true"><span class="skel h-40"></span></div>
+    <div class="card" aria-hidden="true"><span class="skel h-40"></span></div>
+  </div>
+
+  <p class="mt-10 text-sm text-brand-muted">
+    Live from Beszel, Proxmox and Uptime Kuma, every minute. Secrets are named, never shown.
+    <a class="text-brand-accent underline" href="/admin/health/">Health</a> has deploys and restarts.
+  </p>
+
+  {# One machine in detail. A native dialog: Esc, focus and the inert background come free. #}
+  <dialog id="sheet" class="ops-sheet" aria-labelledby="sheetTitle">
+    <div class="ops-sheet__head">
+      <div>
+        <h2 id="sheetTitle" class="text-xl font-bold text-brand-text"></h2>
+        <p id="sheetRole" class="text-sm text-brand-muted"></p>
+      </div>
+      <button id="sheetClose" type="button" class="ops-close" aria-label="Close">{% icon "fa-solid-times" %}</button>
+    </div>
+    <div id="sheetBody" class="ops-sheet__body"></div>
+  </dialog>
+</section>
