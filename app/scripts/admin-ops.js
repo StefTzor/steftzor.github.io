@@ -1,6 +1,6 @@
 import { api, profile } from "./shell.js";
 import { el, say } from "./admin-status.js";
-import { layout, touches, protectionTone, weakAccess, healthOf } from "./ops-state.js";
+import { layout, touches, protectionTone, weakAccess, healthOf, safeUrl, quickLinks } from "./ops-state.js";
 
 /**
  * Admin -> Ops: every machine, what it is for, how it is doing, and what it takes to get in.
@@ -46,6 +46,20 @@ function svgNode(tag, attrs) {
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const pill = (tone, word) => node("span", `status-pill ${PILL[tone] || PILL.unknown}`, word);
+/** A link that opens in a new tab and says so to a screen reader. `href` must come from safeUrl. */
+function outLink(href, className, ...children) {
+  const a = node("a", className);
+  a.href = href;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  children.forEach((c) => a.appendChild(c));
+  // Drawn, not typed: fonts that only carry the emoji form of U+2197 show it as a coloured box.
+  const arrow = svgNode("svg", { viewBox: "0 0 12 12", class: "ops-arrow", "aria-hidden": "true" });
+  arrow.appendChild(svgNode("path", { d: "M3.5 8.5 8.5 3.5M4.5 3.5h4v4" }));
+  a.append(arrow, node("span", "sr-only", " (opens in a new tab)"));
+  return a;
+}
+
 const entClass = (id) => {
   const i = ((state.data && state.data.entities) || []).findIndex((e) => e.id === id);
   return ENT[i] || "ops-ent--x";
@@ -85,13 +99,22 @@ function meters(live) {
 /** A service: its entity's colour as the chip, its monitor's state as the dot (hollow: unwatched). */
 function serviceChip(s) {
   const dim = state.entity && s.entity !== state.entity;
-  const chip = node("span", `ops-chip ${entClass(s.entity)}${dim ? " ops-dim" : ""}`);
+  const cls = `ops-chip ${entClass(s.entity)}${dim ? " ops-dim" : ""}`;
   const tone = s.status ? SERVICE[s.status] || "unknown" : null;
   const dot = node("span", tone ? `hc-dot ${DOT[tone]}` : "ops-dot--none");
   dot.setAttribute("aria-hidden", "true");
-  chip.append(dot, node("span", "", s.name));
-  if (tone && tone !== "ok") chip.appendChild(node("span", "sr-only", `, ${WORD[tone].toLowerCase()}`));
-  return chip;
+  const parts = [dot, node("span", "", s.name)];
+  if (tone && tone !== "ok") parts.push(node("span", "sr-only", `, ${WORD[tone].toLowerCase()}`));
+  const href = safeUrl(s.url);
+  if (!href) {
+    const chip = node("span", cls);
+    parts.forEach((p) => chip.appendChild(p));
+    return chip;
+  }
+  // A chip with a link opens the service; the card behind it must not open its sheet as well.
+  const a = outLink(href, `${cls} ops-chip--link`, ...parts);
+  a.addEventListener("click", (e) => e.stopPropagation());
+  return a;
 }
 
 /** One line for a guest inside its host's card. */
@@ -203,6 +226,27 @@ function renderFilter() {
   (state.data.entities || []).forEach((e) => button(e.id, e.name));
 }
 
+function renderLinks() {
+  const box = el("links");
+  box.textContent = "";
+  const links = quickLinks(state.data, state.entity);
+  if (!links.length) return;
+  box.appendChild(node("h2", "ops-group__title", "Quick open"));
+  const row = node("div", "ops-links__row");
+  for (const l of links) {
+    // A dot only where a monitor says something; a console or unwatched link has none.
+    const tone = l.status ? SERVICE[l.status] || "unknown" : null;
+    const parts = [node("span", "", l.name)];
+    if (tone) {
+      const dot = node("span", `hc-dot ${DOT[tone]}`);
+      dot.setAttribute("aria-hidden", "true");
+      parts.unshift(dot);
+    }
+    row.appendChild(outLink(l.url, `ops-link${l.lit ? "" : " ops-dim"}`, ...parts));
+  }
+  box.appendChild(row);
+}
+
 function renderGroups() {
   const host = el("groups");
   host.textContent = "";
@@ -221,6 +265,7 @@ function render() {
   if (!state.data) return;
   renderSummary();
   renderFilter();
+  renderLinks();
   renderGroups();
   el("opsAge").textContent = ago(state.data.fetchedAt);
   if (state.openId && el("sheet").open) fillSheet(state.openId);
@@ -282,6 +327,8 @@ function fillSheet(id) {
   status.appendChild(pill(tone, WORD[tone]));
   const up = uptime(m.live && m.live.uptimeSec);
   if (up) status.appendChild(node("span", "text-sm text-brand-muted tabular-nums", `up ${up}`));
+  const consoleUrl = m.console && safeUrl(m.console.url);
+  if (consoleUrl) status.appendChild(outLink(consoleUrl, "ops-open", node("span", "", `Open ${m.console.name}`)));
   body.appendChild(status);
   const bars = meters(m.live || {});
   const line = spark(m.live && m.live.history);

@@ -1716,6 +1716,22 @@
   .ops-keepass code { @apply min-w-0 flex-1 break-words text-xs text-brand-muted; }
   .ops-keepass--none { @apply text-xs text-brand-muted; }
   .ops-copy { @apply shrink-0 rounded-md border border-brand-border px-2 py-0.5 text-xs text-brand-accent hover:bg-brand-bg; }
+
+  /* Quick open: every console and service a click away, in a new tab. */
+  .ops-links__row { @apply flex flex-wrap gap-2; }
+  .ops-link {
+    @apply inline-flex items-center gap-2 rounded-lg border border-brand-border bg-brand-surface px-3 py-1.5 text-sm text-brand-text hover:border-brand-accent;
+    transition: opacity 200ms, border-color 150ms, transform 100ms ease-out;
+  }
+  .ops-link:active, .ops-chip--link:active, .ops-open:active { transform: scale(0.97); }
+  .ops-arrow { @apply h-3 w-3 shrink-0 text-brand-muted; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ops-link:hover .ops-arrow, .ops-chip--link:hover .ops-arrow { @apply text-brand-accent; }
+  .ops-chip--link { @apply hover:underline; text-underline-offset: 2px; }
+  .ops-chip--link .ops-arrow { @apply h-2.5 w-2.5; }
+  .ops-open {
+    @apply ml-auto inline-flex items-center gap-1.5 rounded-full bg-brand-accent px-3 py-1 text-sm font-semibold text-brand-onaccent hover:bg-brand-hover;
+  }
+  .ops-open .ops-arrow { @apply text-brand-onaccent; }
   .hc-hour__mem { @apply text-brand-brass; }
   .hc-hour polyline { fill: none; stroke: currentColor; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   .hc-note { @apply mt-2 text-xs text-brand-muted; }
