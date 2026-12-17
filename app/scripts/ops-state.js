@@ -40,11 +40,12 @@ export function weakAccess(machine) {
   return (machine.access || []).filter((a) => protectionTone(a.protection) === "warn").length;
 }
 
-/** ok | warn | bad | unknown: down anywhere is red, busy or pending is amber. */
+/** ok | warn | bad | paused | unknown: down anywhere is red, busy or pending is amber, parked is paused. */
 export function healthOf(machine) {
   const live = machine.live || {};
   const services = (machine.services || []).map((s) => s.status);
   if (live.status === "down" || services.includes("down")) return "bad";
+  if (live.status === "paused") return "paused";
   if (live.status !== "up") return "unknown";
   const busy = [live.cpu, live.mem, live.disk].some((v) => typeof v === "number" && v > BUSY);
   if (busy || services.includes("pending") || services.includes("unknown")) return "warn";

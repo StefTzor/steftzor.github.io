@@ -18,10 +18,10 @@ const SVG = "http://www.w3.org/2000/svg";
 // Spelled out in full so Tailwind keeps them. Entities are coloured by their position in the
 // API's list, so this file never needs to know what they are called.
 const ENT = ["ops-ent--0", "ops-ent--1", "ops-ent--2", "ops-ent--3", "ops-ent--4", "ops-ent--5"];
-const PILL = { ok: "status-pill--up", warn: "status-pill--warn", bad: "status-pill--down", unknown: "status-pill--unknown" };
-const EDGE = { ok: "hc-edge--ok", warn: "hc-edge--warn", bad: "hc-edge--bad", unknown: "hc-edge--unknown" };
-const DOT = { ok: "hc-bg-ok", warn: "hc-bg-warn", bad: "hc-bg-bad", unknown: "hc-bg-unknown" };
-const WORD = { ok: "Up", warn: "Check", bad: "Down", unknown: "No data" };
+const PILL = { ok: "status-pill--up", warn: "status-pill--warn", bad: "status-pill--down", unknown: "status-pill--unknown", paused: "status-pill--unknown" };
+const EDGE = { ok: "hc-edge--ok", warn: "hc-edge--warn", bad: "hc-edge--bad", unknown: "hc-edge--unknown", paused: "hc-edge--unknown" };
+const DOT = { ok: "hc-bg-ok", warn: "hc-bg-warn", bad: "hc-bg-bad", unknown: "hc-bg-unknown", paused: "hc-bg-unknown" };
+const WORD = { ok: "Up", warn: "Check", bad: "Down", unknown: "No data", paused: "Paused" };
 const SERVICE = { up: "ok", down: "bad", pending: "warn", maintenance: "warn", unknown: "unknown" };
 const VIA = { ssh: "SSH", web: "Web", pct: "Shell", secret: "Secret", api: "API", device: "Device" };
 const GUARD = { passphrase: "Passphrase", "2fa": "2FA", tailnet: "Tailnet only", none: "None", unknown: "Unknown" };
@@ -180,6 +180,7 @@ function renderSummary() {
   if (count("warn")) chip("warn", `${count("warn")} to check`);
   chip("ok", `${count("ok")} up`);
   if (count("unknown")) chip("unknown", `${count("unknown")} no data`);
+  if (count("paused")) chip("paused", `${count("paused")} paused`);
   const weak = d.machines.reduce((n, m) => n + weakAccess(m), 0);
   if (weak) chip("warn", `${weak} weak logins`);
   const off = Object.entries(d.sources || {}).filter(([, v]) => v !== "ok").map(([k]) => k);

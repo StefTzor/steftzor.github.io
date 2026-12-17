@@ -80,6 +80,8 @@ const DATA = {
   assert.strictEqual(healthOf(m('x', { live: { status: 'unknown' } })), 'unknown');
   assert.strictEqual(healthOf(m('x', { live: undefined })), 'unknown');
   assert.strictEqual(healthOf(m('x', { live: { status: 'up' }, services: [{ status: 'pending' }] })), 'warn');
+  assert.strictEqual(healthOf(m('x', { live: { status: 'paused' } })), 'paused', 'parked on purpose: neither red nor unknown');
+  assert.strictEqual(healthOf(m('x', { live: { status: 'paused' }, services: [{ status: 'down' }] })), 'bad', 'a down monitor still wins');
   ok('healthOf: down anywhere is red, busy or pending is amber, no reading is unknown');
 }
 
