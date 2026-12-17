@@ -1598,6 +1598,124 @@
   .hc-hour { @apply relative h-11; }
   .hc-hour svg { @apply absolute inset-0 h-full w-full; }
   .hc-hour__cpu { @apply text-emerald-600 dark:text-emerald-300; }
+
+  /* --- the ops page (app/scripts/admin-ops.js) -------------------------------------------------
+     Entities are coloured by position, never by name: this file is public and names nothing.
+     Their hues stay clear of the status greens, ambers and reds, so a chip's colour says what it
+     is for and only its dot says how it is. */
+  .ops-head { @apply mb-2 flex flex-wrap items-baseline justify-between gap-x-4; }
+  .ops-ent--0 { --ent: theme('colors.sky.600'); }
+  .ops-ent--1 { --ent: theme('colors.violet.600'); }
+  .ops-ent--2 { --ent: theme('colors.fuchsia.600'); }
+  .ops-ent--3 { --ent: rgb(var(--color-brass)); }
+  .ops-ent--4 { --ent: theme('colors.slate.500'); }
+  .ops-ent--5 { --ent: theme('colors.indigo.500'); }
+  .ops-ent--x { --ent: rgb(var(--color-muted)); }
+  .dark .ops-ent--0 { --ent: theme('colors.sky.300'); }
+  .dark .ops-ent--1 { --ent: theme('colors.violet.300'); }
+  .dark .ops-ent--2 { --ent: theme('colors.fuchsia.300'); }
+  .dark .ops-ent--4 { --ent: theme('colors.slate.300'); }
+  .dark .ops-ent--5 { --ent: theme('colors.indigo.300'); }
+
+  .ops-filter { @apply flex flex-wrap gap-2; }
+  .ops-filter__btn {
+    @apply inline-flex items-center gap-2 rounded-full border border-brand-border bg-brand-surface px-4 py-1 text-sm text-brand-text;
+    transition: transform 100ms ease-out, background-color 150ms;
+  }
+  .ops-filter__btn:active { transform: scale(0.97); }
+  .ops-filter__btn[aria-pressed="true"] { @apply border-brand-accent bg-brand-accent text-brand-onaccent; }
+  .ops-swatch { @apply h-2.5 w-2.5 rounded-full; background: var(--ent); }
+
+  .ops-groups { @apply flex flex-col gap-10; }
+  .ops-group__title { @apply mb-4 text-xs font-semibold uppercase tracking-wider text-brand-muted; }
+  .ops-grid { @apply grid gap-4 md:grid-cols-2 xl:grid-cols-3; }
+
+  .ops-card { @apply flex cursor-pointer flex-col gap-4; transition: opacity 200ms, transform 100ms ease-out; }
+  .ops-card:active { transform: scale(0.99); }
+  .ops-card .hc-card__head { @apply mb-0; }
+  .ops-card .hc-foot { @apply mt-auto; }
+  /* A host with guests takes two columns: its own readings on the left, its guests on the right. */
+  @media (min-width: 768px) {
+    .ops-card--host {
+      @apply col-span-2 grid gap-x-6;
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas: "head guests" "meters guests" "chips guests" "foot guests";
+      grid-template-rows: auto auto auto 1fr;
+    }
+    .ops-card--host > .hc-card__head { grid-area: head; }
+    .ops-card--host > .ops-meters { grid-area: meters; }
+    .ops-card--host > .ops-chips { grid-area: chips; }
+    .ops-card--host > .ops-guests { grid-area: guests; align-self: start; }
+    .ops-card--host > .hc-foot { grid-area: foot; align-self: end; }
+  }
+  .ops-card__open { @apply text-left font-semibold text-brand-text hover:text-brand-accent focus-visible:underline; }
+  .ops-dim { opacity: 0.3; }
+
+  .ops-meters { @apply flex flex-col gap-1; }
+  .ops-meter { @apply grid items-center gap-2 text-xs; grid-template-columns: 2.5rem 1fr 2.5rem; }
+  .ops-meter__label { @apply uppercase tracking-wider text-brand-muted; }
+  .ops-meter__track { @apply h-1.5 overflow-hidden rounded-full bg-brand-border; }
+  .ops-meter__fill { @apply block h-full rounded-full; }
+  .ops-meter__value { @apply text-right font-semibold text-brand-text tabular-nums; }
+
+  .ops-chips { @apply flex flex-wrap gap-1.5; }
+  .ops-chip {
+    @apply inline-flex items-center gap-1.5 rounded-md py-0.5 pl-1.5 pr-2 text-xs text-brand-text;
+    background: color-mix(in srgb, var(--ent) 14%, transparent);
+    box-shadow: inset 2px 0 0 var(--ent);
+    transition: opacity 200ms;
+  }
+  .ops-dot--none { @apply h-2 w-2 rounded-full border border-brand-muted; }
+
+  .ops-guests { @apply flex flex-col rounded-xl bg-brand-bg p-1; }
+  .ops-guest {
+    @apply grid items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm;
+    grid-template-columns: 0.5rem 1fr auto 2.75rem 2.75rem;
+    transition: opacity 200ms, background-color 150ms;
+  }
+  button.ops-guest:hover { @apply bg-brand-surface; }
+  .ops-guest--legend { @apply py-1 text-[0.7rem] uppercase tracking-wider text-brand-muted; }
+  .ops-guest__name { @apply truncate text-brand-text; }
+  .ops-guest--legend .ops-guest__name { @apply text-brand-muted; }
+  .ops-guest__kind { @apply text-xs text-brand-muted; }
+  .ops-guest__num { @apply text-right text-xs tabular-nums text-brand-muted; }
+
+  .ops-weak { @apply font-semibold text-amber-700 dark:text-amber-300; }
+
+  /* The sheet slides in from the right edge and leaves the same way. A parallel look at one
+     machine, so the scrim is light: the page behind stays readable. */
+  .ops-sheet {
+    @apply m-0 ml-auto h-full max-h-none w-[min(28rem,100vw)] overflow-y-auto border-l border-brand-border bg-brand-surface p-0 text-brand-text shadow-2xl;
+  }
+  .ops-sheet::backdrop { background: rgb(0 0 0 / 30%); }
+  .ops-sheet[open] { animation: ops-in 320ms cubic-bezier(0.32, 0.72, 0, 1); }
+  .ops-sheet.is-closing { animation: ops-out 200ms cubic-bezier(1, 0, 0.68, 0.28) forwards; }
+  @keyframes ops-in { from { transform: translateX(100%); } }
+  @keyframes ops-out { to { transform: translateX(100%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .ops-sheet[open] { animation: ops-fade 150ms ease; }
+    @keyframes ops-fade { from { opacity: 0; } }
+  }
+  .ops-sheet__head {
+    @apply sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-brand-border bg-brand-surface/90 p-6 backdrop-blur-md;
+  }
+  .ops-close { @apply -m-2 rounded-full p-2 text-brand-muted hover:bg-brand-bg hover:text-brand-text; }
+  .ops-close svg { @apply h-4 w-4; }
+  .ops-sheet__body { @apply flex flex-col gap-6 p-6; }
+  .ops-sheet__status { @apply flex items-center gap-4; }
+  .ops-sheet__section .hc-h4 { @apply mt-0; }
+  .ops-spark { @apply mt-2 h-10 w-full text-emerald-600 dark:text-emerald-300; }
+
+  .ops-list { @apply flex flex-col divide-y divide-brand-border; }
+  .ops-list__row { @apply flex items-center justify-between gap-4 py-2; }
+  .ops-access { @apply py-2; }
+  .ops-access__top { @apply flex items-center gap-2; }
+  .ops-via { @apply w-12 shrink-0 text-xs font-semibold uppercase tracking-wider text-brand-muted; }
+  .ops-access__what { @apply flex-1 text-sm text-brand-text; }
+  .ops-keepass { @apply mt-1 flex items-center gap-2 pl-14; }
+  .ops-keepass code { @apply min-w-0 flex-1 break-words text-xs text-brand-muted; }
+  .ops-keepass--none { @apply text-xs text-brand-muted; }
+  .ops-copy { @apply shrink-0 rounded-md border border-brand-border px-2 py-0.5 text-xs text-brand-accent hover:bg-brand-bg; }
   .hc-hour__mem { @apply text-brand-brass; }
   .hc-hour polyline { fill: none; stroke: currentColor; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   .hc-note { @apply mt-2 text-xs text-brand-muted; }
