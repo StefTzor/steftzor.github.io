@@ -90,15 +90,30 @@ function render(data) {
   remember("f1Sessions", race.sessions.length);
 }
 
+/**
+ * No race left in the season. The card stays and says so, at the height it was holding: removing
+ * it moved every card below after first paint (0.247 on a phone, smoke 2026-12-17), the same
+ * reason the departures card keeps an empty board. remember() makes the next visit reserve no
+ * session rows, so the card shrinks to its two lines without a shift.
+ */
+function seasonOver() {
+  const list = el("f1Sessions");
+  list.style.minHeight = `${list.offsetHeight}px`;
+  list.textContent = "";
+  list.removeAttribute("aria-busy");
+  el("f1Where").textContent = "";
+  el("f1Name").textContent = "Season over";
+  el("f1Countdown").textContent = "The next race weekend shows here once the calendar is out.";
+  el("f1").dataset.card = "ready";
+  remember("f1Sessions", 0);
+}
+
 profile.then(async () => {
   if (!el("f1")) return;
   try {
     const data = await api("/f1/next");
-    // No race left in the season is a real answer, and the card goes away rather than saying so
-    // on a home view that has nothing else to do with racing. It holds its space until then, so
-    // the decision costs the page no movement either way.
     if (data.next) render(data);
-    else el("f1").dataset.card = "absent";
+    else seasonOver();
   } catch (err) {
     console.error("f1:", err.status, err.code);
     el("f1").dataset.card = "absent";
