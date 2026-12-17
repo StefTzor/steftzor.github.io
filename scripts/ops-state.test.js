@@ -14,10 +14,11 @@ const path = require('path');
 const vm = require('vm');
 
 const SRC = fs.readFileSync(path.join(__dirname, '../app/scripts/ops-state.js'), 'utf8');
-const ctx = {};
+const ctx = { URL }; // the browser has URL; the bare vm does not
 vm.createContext(ctx);
 vm.runInContext(SRC.replace(/^export /gm, ''), ctx);
-const { touches, protectionTone, weakAccess, healthOf } = ctx;
+const { touches, protectionTone, weakAccess, healthOf, safeUrl } = ctx;
+const quickLinks = (d, e) => JSON.parse(JSON.stringify(ctx.quickLinks(d, e)));
 // Arrays made inside the vm have its prototypes; copy out so deepStrictEqual compares values.
 const layout = (d) => JSON.parse(JSON.stringify(ctx.layout(d)));
 
@@ -83,6 +84,34 @@ const DATA = {
   assert.strictEqual(healthOf(m('x', { live: { status: 'paused' } })), 'paused', 'parked on purpose: neither red nor unknown');
   assert.strictEqual(healthOf(m('x', { live: { status: 'paused' }, services: [{ status: 'down' }] })), 'bad', 'a down monitor still wins');
   ok('healthOf: down anywhere is red, busy or pending is amber, no reading is unknown');
+}
+
+{
+  assert.strictEqual(safeUrl('https://x.example/a?b=1'), 'https://x.example/a?b=1');
+  assert.strictEqual(safeUrl('http://192.168.0.2/#/x'), 'http://192.168.0.2/#/x');
+  for (const bad of ['javascript:alert(1)', ' javascript:alert(1)', 'data:text/html,x', '//evil.example', '/relative', '', null, 42, ['https://x.example']]) {
+    assert.strictEqual(safeUrl(bad), null, `refused: ${String(bad)}`);
+  }
+  ok('safeUrl lets through absolute http(s) links only');
+}
+
+{
+  const d = {
+    groups: [{ id: 'g1', name: 'One' }, { id: 'g2', name: 'Two' }],
+    machines: [
+      m('b', { group: 'g2', console: { name: 'Cloud', url: 'https://cloud.example/' }, services: [{ name: 'S2', entity: 'red', url: 'https://s2.example/', status: 'down' }] }),
+      m('a', { console: { name: 'Cloud', url: 'https://cloud.example/' }, services: [{ name: 'S1', entity: 'blue', url: 'https://s1.example/', status: 'up' }, { name: 'Bare', entity: 'blue' }] }),
+      m('a1', { parent: 'a', kind: 'lxc', services: [{ name: 'Child', entity: 'red', url: 'https://child.example/', status: null }] }),
+      m('evil', { group: 'g2', console: { name: 'Evil', url: 'javascript:alert(1)' }, services: [{ name: 'E', entity: 'red', url: 'javascript:x' }] }),
+    ],
+  };
+  const links = quickLinks(d, null);
+  assert.deepStrictEqual(links.map((l) => l.name), ['Cloud', 'S1', 'Child', 'S2'], 'page order, a shared console once, unsafe links dropped');
+  assert.deepStrictEqual(links[1], { name: 'S1', url: 'https://s1.example/', status: 'up', lit: true });
+  assert.strictEqual(links[0].status, null, 'a console has no monitor');
+  const red = quickLinks(d, 'red');
+  assert.deepStrictEqual(red.map((l) => [l.name, l.lit]), [['Cloud', true], ['S1', false], ['Child', true], ['S2', true]], 'a filter dims, never hides');
+  ok('quickLinks: consoles then services in page order, deduplicated, safe only, dimmed by entity');
 }
 
 console.log(`\nops-state: ${passed} passed`);

@@ -51,3 +51,33 @@ export function healthOf(machine) {
   if (busy || services.includes("pending") || services.includes("unknown")) return "warn";
   return "ok";
 }
+
+/** The link itself, if it is an absolute http(s) URL; null for anything else (javascript:, data:, relative). */
+export function safeUrl(u) {
+  if (typeof u !== "string" || !/^https?:\/\//i.test(u)) return null;
+  try { new URL(u); return u; } catch { return null; }
+}
+
+/**
+ * Every link on the page, in the order the cards are drawn: each machine's console, then its
+ * services, then its guests'. A console two machines share is listed once. `lit` is false for a
+ * link that does not serve the chosen entity: the row dims it rather than hiding it, so nothing
+ * jumps about when the filter changes.
+ */
+export function quickLinks(data, entity) {
+  const out = [];
+  const seen = new Set();
+  const add = (name, url, status, lit) => {
+    const safe = safeUrl(url);
+    if (!safe || seen.has(safe)) return;
+    seen.add(safe);
+    out.push({ name, url: safe, status, lit });
+  };
+  const walk = (m) => {
+    if (m.console) add(m.console.name, m.console.url, null, touches(m, entity));
+    (m.services || []).forEach((s) => add(s.name, s.url, s.status || null, !entity || s.entity === entity));
+    (m.children || []).forEach(walk);
+  };
+  layout(data).forEach((g) => g.machines.forEach(walk));
+  return out;
+}
